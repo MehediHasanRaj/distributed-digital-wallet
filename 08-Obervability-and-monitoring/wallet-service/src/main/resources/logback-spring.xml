@@ -3,7 +3,10 @@
     <appender name="CONSOLE"
               class="ch.qos.logback.core.ConsoleAppender">
 
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+        <encoder>
+            <pattern>
+                %d %-5level [%X{correlationId}] %logger - %msg%n
+            </pattern>
         </encoder>
 
     </appender>
