@@ -40,12 +40,15 @@ public class WalletServiceImpl implements WalletService {
     private final WalletRepository walletRepository;
     private final WalletMapper walletMapper;
 
+
     //Openfegn client
     private final IdentityFeignClient identityFeignClient;
 
     // for micrometer(metrics)
     private final WalletMetricService walletMetricService;
 
+//    This is for observability
+    private final WalletObservability walletObservability;
 
 
     @Override
@@ -127,19 +130,31 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponse deposit(String walletId,
                                   DepositRequest request) {
 
-        Wallet wallet = findWallet(walletId);
+        long start = System.nanoTime();
 
-        validateActive(wallet);
+        String outcome = "success";
 
-        wallet.setBalance(
-                wallet.getBalance().add(request.amount())
-        );
+        try {
 
-        log.info("Deposited {} into wallet {}",
-                request.amount(),
-                walletId);
+            Wallet wallet = findWallet(walletId);
+            validateActive(wallet);
+            wallet.setBalance(wallet.getBalance().add(request.amount()));
 
-        return walletMapper.toResponse(wallet);
+            log.info("Deposit completed for wallet {}", walletId);
+
+            return walletMapper.toResponse(wallet);
+
+        } catch (RuntimeException exception) {
+            outcome = "failure";
+            throw exception;
+        } finally {
+
+            walletObservability.recordOperation(
+                    "deposit",
+                    outcome,
+                    System.nanoTime() - start
+            );
+        }
     }
 
     @Override

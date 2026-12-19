@@ -1,10 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <configuration>
-    <appender name="JSON"
+
+    <springProperty
+            scope="context"
+            name="serviceName"
+            source="spring.application.name"
+            defaultValue="unknown-service"/>
+
+    <appender name="CONSOLE"
               class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder"/>
+
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+
+            <customFields>
+                {"service_name":"${serviceName}"}
+            </customFields>
+
+        </encoder>
+
     </appender>
+
+    <appender name="FILE"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <file>logs/${serviceName}.json</file>
+
+        <rollingPolicy
+                class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+            <fileNamePattern>
+                logs/${serviceName}.%d{yyyy-MM-dd}.%i.json.gz
+            </fileNamePattern>
+
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+
+        </rollingPolicy>
+
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
+
+    </appender>
+
     <root level="INFO">
-        <appender-ref ref="JSON"/>
+
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+
     </root>
+
 </configuration>

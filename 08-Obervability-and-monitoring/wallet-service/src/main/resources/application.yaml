@@ -6,6 +6,12 @@ spring:
   config:
     import: configserver:http://localhost:8888
 
+management:
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
 
 resilience4j:
   ratelimiter:
